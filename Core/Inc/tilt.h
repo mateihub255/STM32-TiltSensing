@@ -10,6 +10,8 @@
 
 #include "stm32l4xx_hal.h"
 
+#define RAD_TO_DEG (57.29577f)
+
 typedef struct Tilt {
 	float pitch;
 	float roll;
