@@ -75,7 +75,7 @@ int main(void)
 	uint16_t counter = 0;
 	uint16_t minutes = 0;
 	uint16_t seconds = 0;
-	uint16_t calibration_seconds = MPU6050_CALIB_SAMPLES * 10;  // 10ms delay between samples
+	uint16_t calibration_seconds = MPU6050_CALIB_SAMPLES / 100;  // 10ms delay between samples
 
 	MPU6050_sensor_data_t sensor_data = {
 	  .hi2c = &hi2c1,
@@ -120,6 +120,21 @@ int main(void)
   snprintf(buf, sizeof(buf), "\033[H------Initialization OK!------\r\n");
   HAL_UART_Transmit(&huart2, (uint8_t*)buf, strlen(buf), 100);
   HAL_Delay(1500);
+
+
+  snprintf(buf, sizeof(buf), "\033[HDo not move the sensor! Wait %u seconds for calibration...\033[K\r\n",
+		  	  	  	  	 	 	 	calibration_seconds);
+  HAL_UART_Transmit(&huart2, (uint8_t*)buf, strlen(buf), 100);
+
+  if (MPU6050_Calibrate(&sensor_data, &read_data, MPU6050_CALIB_SAMPLES) != MPU6050_OK) {
+	snprintf(buf, sizeof(buf), "\033[H------Calibration failed!------\033[K\r\n");
+	HAL_UART_Transmit(&huart2, (uint8_t*)buf, strlen(buf), 100);
+	Error_Handler();
+  }
+
+  snprintf(buf, sizeof(buf), "\033[H------Calibration OK!------\033[K\r\n");
+  HAL_UART_Transmit(&huart2, (uint8_t*)buf, strlen(buf), 100);
+  HAL_Delay(1000);
   /* USER CODE END 2 */
 
   /* Infinite loop */

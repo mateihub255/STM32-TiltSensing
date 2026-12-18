@@ -33,7 +33,7 @@ MPU6050_status_t MPU6050_Init (MPU6050_sensor_data_t *sensor_data) {
 		if (HAL_I2C_Mem_Write(
 				sensor_data->hi2c, sensor_data->i2c_addr, MPU6050_PWR_MGMT_1, 1, &data, 1, 1000
 				) != HAL_OK) {
-			return MPU6050_ERR_I2C
+			return MPU6050_ERR_I2C;
 		}
 
 		data = 0x07;
@@ -44,7 +44,7 @@ MPU6050_status_t MPU6050_Init (MPU6050_sensor_data_t *sensor_data) {
 		}
 
 		data = 0x00;
-		if (HAL_I2C_Mem_Write(S
+		if (HAL_I2C_Mem_Write(
 				sensor_data->hi2c, sensor_data->i2c_addr, MPU6050_CONFIG, 1, &data, 1, 1000
 				) != HAL_OK) {
 			return MPU6050_ERR_I2C;
@@ -132,9 +132,9 @@ MPU6050_status_t MPU6050_Get_Gyro (MPU6050_sensor_data_t *sensor_data, MPU6050_r
 	raw_data[1] = (int16_t)((temp_data_buffer[2] << 8) | temp_data_buffer[3]);
 	raw_data[2] = (int16_t)((temp_data_buffer[4] << 8) | temp_data_buffer[5]);
 
-	read_data->gyro_x = (float)(raw_data[0] / sensor_data->gyro_scale);
-	read_data->gyro_y = (float)(raw_data[1] / sensor_data->gyro_scale);
-	read_data->gyro_z = (float)(raw_data[2] / sensor_data->gyro_scale);
+	read_data->gyro_x = (float)(raw_data[0] / sensor_data->gyro_scale) - read_data->offset_gyro_x;
+	read_data->gyro_y = (float)(raw_data[1] / sensor_data->gyro_scale) - read_data->offset_gyro_y;
+	read_data->gyro_z = (float)(raw_data[2] / sensor_data->gyro_scale) - read_data->offset_gyro_z;
 
 	return MPU6050_OK;
 }
