@@ -32,12 +32,14 @@ typedef struct MPU6050Data {
 	uint8_t i2c_addr;
 	float accel_scale;
 	float gyro_scale;
-} MPU6050_data_t;
+} MPU6050_sensor_data_t;
 
-MPU6050_status_t MPU6050_Init (MPU6050_data_t *sensor_data);
+MPU6050_status_t MPU6050_Init (MPU6050_sensor_data_t *sensor_data);
 
-MPU6050_status_t MPU6050_Get_Accel (MPU6050_data_t *sensor_data, MPU6050_read_data_t *read_data);
+MPU6050_status_t MPU6050_Get_Accel (MPU6050_sensor_data_t *sensor_data, MPU6050_read_data_t *read_data);
 
-MPU6050_status_t MPU6050_Get_Gyro (MPU6050_data_t *sensor_data, MPU6050_read_data_t *read_data);
+MPU6050_status_t MPU6050_Get_Gyro (MPU6050_sensor_data_t *sensor_data, MPU6050_read_data_t *read_data);
+
+MPU6050_status_t MPU6050_Calibrate (MPU6050_read_data_t *read_data);
 
 #endif /* INC_MPU6050_H_ */

@@ -7,7 +7,7 @@
 #include "mpu6050.h"
 #include "mpu6050_regs.h"
 
-MPU6050_status_t MPU6050_Init (MPU6050_data_t *sensor_data) {
+MPU6050_status_t MPU6050_Init (MPU6050_sensor_data_t *sensor_data) {
 	if (sensor_data == NULL || sensor_data->hi2c == NULL) {
 		return MPU6050_ERR_PARAM;
 	}
@@ -74,7 +74,7 @@ MPU6050_status_t MPU6050_Init (MPU6050_data_t *sensor_data) {
 	return MPU6050_ERR_ID;
 }
 
-MPU6050_status_t MPU6050_Get_Accel (MPU6050_data_t *sensor_data, MPU6050_read_data_t *read_data) {
+MPU6050_status_t MPU6050_Get_Accel (MPU6050_sensor_data_t *sensor_data, MPU6050_read_data_t *read_data) {
 	if (sensor_data == NULL || read_data == NULL || sensor_data->hi2c == NULL || sensor_data->accel_scale == 0) {
 		return MPU6050_ERR_PARAM;
 	}
@@ -106,7 +106,7 @@ MPU6050_status_t MPU6050_Get_Accel (MPU6050_data_t *sensor_data, MPU6050_read_da
 	return MPU6050_OK;
 }
 
-MPU6050_status_t MPU6050_Get_Gyro (MPU6050_data_t *sensor_data, MPU6050_read_data_t *read_data) {
+MPU6050_status_t MPU6050_Get_Gyro (MPU6050_sensor_data_t *sensor_data, MPU6050_read_data_t *read_data) {
 	if (sensor_data == NULL || read_data == NULL || sensor_data->hi2c == NULL || sensor_data->gyro_scale == 0) {
 		return MPU6050_ERR_PARAM;
 	}
@@ -138,3 +138,10 @@ MPU6050_status_t MPU6050_Get_Gyro (MPU6050_data_t *sensor_data, MPU6050_read_dat
 
 	return MPU6050_OK;
 }
+
+MPU6050_status_t MPU6050_Calibrate (MPU6050_read_data_t *read_data);
+
+
+
+
+

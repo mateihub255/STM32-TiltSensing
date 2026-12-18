@@ -75,7 +75,7 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-	MPU6050_data_t sensor_data = {
+	MPU6050_sensor_data_t sensor_data = {
 	  .hi2c = &hi2c1,
 	  .i2c_addr = 0,
 	  .accel_scale = 0.0,
