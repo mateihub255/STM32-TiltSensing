@@ -139,7 +139,39 @@ MPU6050_status_t MPU6050_Get_Gyro (MPU6050_sensor_data_t *sensor_data, MPU6050_r
 	return MPU6050_OK;
 }
 
-MPU6050_status_t MPU6050_Calibrate (MPU6050_read_data_t *read_data);
+MPU6050_status_t MPU6050_Calibrate (MPU6050_sensor_data_t *sensor_data,
+								MPU6050_read_data_t *read_data, uint16_t num_samples) {
+
+	if (sensor_data == NULL || read_data == NULL || num_samples == 0) {
+		return MPU6050_ERR_PARAM;
+	}
+
+	float sum_gyro_x = 0;
+	float sum_gyro_y = 0;
+	float sum_gyro_z = 0;
+
+	/*in case of multiple calibration calls, reset the offsets*/
+	read_data->offset_gyro_x = 0.0;
+	read_data->offset_gyro_y = 0.0;
+	read_data->offset_gyro_z = 0.0;
+
+	for (int i = 0; i < num_samples; i++) {
+		if (MPU6050_Get_Gyro(sensor_data, read_data) != MPU6050_OK) {
+			return MPU6050_ERR_PARAM;
+		}
+		sum_gyro_x += read_data->gyro_x;
+		sum_gyro_y += read_data->gyro_y;
+		sum_gyro_z += read_data->gyro_z;
+
+		HAL_Delay(10);
+	}
+
+	read_data->offset_gyro_x = sum_gyro_x / (float)num_samples;
+	read_data->offset_gyro_y = sum_gyro_y / (float)num_samples;
+	read_data->offset_gyro_z = sum_gyro_z / (float)num_samples;
+
+	return MPU6050_OK;
+}
 
 
 

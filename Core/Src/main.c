@@ -33,7 +33,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+#define MPU6050_CALIB_SAMPLES 200U
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -47,10 +47,7 @@ I2C_HandleTypeDef hi2c1;
 UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
-char buf[200];
-uint16_t counter = 0;
-uint16_t minutes = 0;
-uint16_t seconds = 0;
+static char buf[200];
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -75,6 +72,11 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
+	uint16_t counter = 0;
+	uint16_t minutes = 0;
+	uint16_t seconds = 0;
+	uint16_t calibration_seconds = MPU6050_CALIB_SAMPLES * 10;  // 10ms delay between samples
+
 	MPU6050_sensor_data_t sensor_data = {
 	  .hi2c = &hi2c1,
 	  .i2c_addr = 0,
