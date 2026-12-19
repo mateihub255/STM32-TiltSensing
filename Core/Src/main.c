@@ -49,7 +49,7 @@ I2C_HandleTypeDef hi2c1;
 UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
-static char buf[200];
+static char buf[320];
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -74,7 +74,7 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-	uint16_t counter = 0;
+	uint32_t counter = 0;
 	uint16_t minutes = 0;
 	uint16_t seconds = 0;
 	uint16_t calibration_seconds = MPU6050_CALIB_SAMPLES / 100;  // 10ms delay between samples
@@ -148,6 +148,10 @@ int main(void)
   HAL_UART_Transmit(&huart2, (uint8_t*)buf, strlen(buf), 100);
   HAL_Delay(250);
 
+  /* Turn cursor off in terminal */
+  const char *init_screen = "\033[2J\033[H\033[?25l";
+  HAL_UART_Transmit(&huart2, (uint8_t*)init_screen, strlen(init_screen), 100);
+
   uint32_t last_tick = HAL_GetTick();
 
   while (1)
@@ -170,16 +174,21 @@ int main(void)
 	Calculate_Tilt(&tilt_data, read_data.accel_x, read_data.accel_y, read_data.accel_z,
 					read_data.gyro_x, read_data.gyro_y, dt);
 
-	snprintf(buf, sizeof(buf), "\033[HAx = %.2f\tAy = %.2f\tAz = %.2f\033[K\r\n"
-			"Gx = %.2f\tGy = %.2f\tGz = %.2f\033[K\r\n"
-			"Pitch = %.2f deg\tRoll = %.2f deg\033[K\r\n"
-			"Program has been running for %u:%02u minutes!\033[K\r\n",
-				read_data.accel_x, read_data.accel_y, read_data.accel_z,
-				read_data.gyro_x, read_data.gyro_y, read_data.gyro_z,
-				tilt_data.pitch, tilt_data.roll,
-				minutes, seconds
+	snprintf(buf, sizeof(buf),
+			"\033[H=== STM32 MPU-6050 Tilt Sensing ===\033[K\r\n"
+			"\033[K\r\n"
+			"Accel (g)     :  X = %+6.2f   Y = %+6.2f   Z = %+6.2f\033[K\r\n"
+			"Gyro  (deg/s) :  X = %+7.2f  Y = %+7.2f  Z = %+7.2f\033[K\r\n"
+			"Orientation   :  Pitch = %+7.2f deg   Roll = %+7.2f deg\033[K\r\n"
+			"\033[K\r\n"
+			"Uptime        :  %02u:%02u\033[K\r\n",
+			read_data.accel_x, read_data.accel_y, read_data.accel_z,
+			read_data.gyro_x, read_data.gyro_y, read_data.gyro_z,
+			tilt_data.pitch, tilt_data.roll,
+			minutes, seconds
 			);
 	HAL_UART_Transmit(&huart2, (uint8_t*)buf, strlen(buf), 100);
+
 	counter++;
 	minutes = counter / 60;
 	seconds = counter % 60;
