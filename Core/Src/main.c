@@ -21,9 +21,10 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "mpu6050.h"
 #include <stdio.h>
 #include <string.h>
+#include "mpu6050.h"
+#include "tilt.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -34,6 +35,7 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 #define MPU6050_CALIB_SAMPLES 200U
+#define COMP_FILTER_COEFF	  0.98f
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -84,7 +86,9 @@ int main(void)
 	  .gyro_scale = 0.0,
 	};
 
-	MPU6050_read_data_t read_data = {};
+	MPU6050_read_data_t read_data = {0};
+
+	tilt_t tilt_data = {0};
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -121,6 +125,7 @@ int main(void)
   HAL_UART_Transmit(&huart2, (uint8_t*)buf, strlen(buf), 100);
   HAL_Delay(1500);
 
+  Tilt_Init(&tilt_data, COMP_FILTER_COEFF);
 
   snprintf(buf, sizeof(buf), "\033[HDo not move the sensor! Wait %u seconds for calibration...\033[K\r\n",
 		  	  	  	  	 	 	 	calibration_seconds);
@@ -143,6 +148,8 @@ int main(void)
   HAL_UART_Transmit(&huart2, (uint8_t*)buf, strlen(buf), 100);
   HAL_Delay(250);
 
+  uint32_t last_tick = HAL_GetTick();
+
   while (1)
   {
 	if (MPU6050_Get_Accel(&sensor_data, &read_data) != MPU6050_OK) {
@@ -156,11 +163,21 @@ int main(void)
 	  Error_Handler();
 	}
 
+	uint32_t now_tick = HAL_GetTick();
+	float dt = (float)(now_tick - last_tick) / 1000.0;
+	last_tick = now_tick;
+
+	Calculate_Tilt(&tilt_data, read_data.accel_x, read_data.accel_y, read_data.accel_z,
+					read_data.gyro_x, read_data.gyro_y, dt);
+
 	snprintf(buf, sizeof(buf), "\033[HAx = %.2f\tAy = %.2f\tAz = %.2f\033[K\r\n"
 			"Gx = %.2f\tGy = %.2f\tGz = %.2f\033[K\r\n"
+			"Pitch = %.2f deg\tRoll = %.2f deg\033[K\r\n"
 			"Program has been running for %u:%02u minutes!\033[K\r\n",
 				read_data.accel_x, read_data.accel_y, read_data.accel_z,
-				read_data.gyro_x, read_data.gyro_y, read_data.gyro_z, minutes, seconds
+				read_data.gyro_x, read_data.gyro_y, read_data.gyro_z,
+				tilt_data.pitch, tilt_data.roll,
+				minutes, seconds
 			);
 	HAL_UART_Transmit(&huart2, (uint8_t*)buf, strlen(buf), 100);
 	counter++;
